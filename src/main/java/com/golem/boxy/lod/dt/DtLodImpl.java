@@ -1,6 +1,7 @@
 package com.golem.boxy.lod.dt;
 
 import com.dtteam.dynamictrees.block.branch.BranchBlock;
+import com.dtteam.dynamictrees.block.leaves.DynamicLeavesBlock;
 import com.dtteam.dynamictrees.model.modeldata.ModelConnections;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import me.cortex.voxy.common.voxelization.VoxelizedSection;
@@ -9,6 +10,7 @@ import me.cortex.voxy.common.world.WorldEngine;
 import me.cortex.voxy.common.world.WorldSection;
 import me.cortex.voxy.common.world.WorldUpdater;
 import me.cortex.voxy.common.world.other.Mapper;
+import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
@@ -232,6 +234,83 @@ final class DtLodImpl {
             } finally {
                 view.close();
             }
+        }
+    }
+
+    /**
+     * Voxy bakes a block's tint once and treats "has a {@link BlockColor} provider" as "the model is tinted". The
+     * colour it stores is the provider's return value, where -1 means "no tint"; its shader then multiplies by 0
+     * for -1, which paints the model black. Dynamic Trees registers a provider for every dynamic leaves block, but
+     * for untinted species it just delegates to the primitive leaves block, which has no provider and returns -1.
+     * The copied Biomes O' Plenty model still marks its faces tinted, so those leaves baked black. Report no
+     * provider for those species, exactly like the native untinted leaves block Voxy handles correctly.
+     */
+    static BlockColor filterColourProvider(BlockState state, BlockColor provider) {
+        if (!(state.getBlock() instanceof DynamicLeavesBlock)) {
+            return provider;
+        }
+        boolean[] biomeDependent = new boolean[1];
+        BlockAndTintGetter getter = new BlockAndTintGetter() {
+            @Override
+            public int getBrightness(LightLayer type, BlockPos pos) {
+                return 0;
+            }
+
+            @Override
+            public LevelLightEngine getLightEngine() {
+                return null;
+            }
+
+            @Override
+            public int getBlockTint(BlockPos pos, ColorResolver resolver) {
+                biomeDependent[0] = true;
+                return 0;
+            }
+
+            @Nullable
+            @Override
+            public BlockEntity getBlockEntity(BlockPos pos) {
+                return null;
+            }
+
+            @Override
+            public BlockState getBlockState(BlockPos pos) {
+                return state;
+            }
+
+            @Override
+            public FluidState getFluidState(BlockPos pos) {
+                return state.getFluidState();
+            }
+
+            @Override
+            public int getHeight() {
+                return 0;
+            }
+
+            @Override
+            public int getMinBuildHeight() {
+                return 0;
+            }
+
+            @Override
+            public float getShade(Direction direction, boolean shade) {
+                return 0.0F;
+            }
+        };
+        try {
+            int tint = provider.getColor(state, getter, BlockPos.ZERO, 0);
+            if (tint == -1) {
+                tint = provider.getColor(state, getter, BlockPos.ZERO, 1);
+            }
+            if (tint != -1 || biomeDependent[0]) {
+                // A real colour or a real biome tint: Voxy captures it and the model keeps its provider.
+                return provider;
+            }
+            return null;
+        } catch (RuntimeException e) {
+            // Some species resolve colours through a real LevelAccessor; leave those untouched.
+            return provider;
         }
     }
 

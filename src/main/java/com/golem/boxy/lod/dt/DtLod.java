@@ -3,6 +3,7 @@ package com.golem.boxy.lod.dt;
 import me.cortex.voxy.common.voxelization.VoxelizedSection;
 import me.cortex.voxy.common.world.WorldEngine;
 import me.cortex.voxy.common.world.other.Mapper;
+import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.neoforged.fml.ModList;
@@ -44,6 +45,17 @@ public final class DtLod {
 
     public static void engineCreated(WorldEngine engine) {
         ENGINES.put(engine.getMapper(), engine);
+    }
+
+    /**
+     * Drops a colour provider that would tint Dynamic Trees leaves black: Voxy turns a provider returning -1 into
+     * a black tint. See {@link DtLodImpl#filterColourProvider}.
+     */
+    public static BlockColor filterColourProvider(BlockState state, BlockColor provider) {
+        if (provider == null || !enabled()) {
+            return provider;
+        }
+        return DtLodImpl.filterColourProvider(state, provider);
     }
 
     public static java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> quads(
