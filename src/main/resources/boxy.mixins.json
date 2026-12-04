@@ -39,6 +39,7 @@
     "MixinVoxyDtUpdater",
     "MixinVoxyDtBake",
     "MixinVoxyDtStateEntry",
+    "MixinVoxyDtLeafTint",
     "MixinDtSeedFeature",
     "MixinLevelRendererDistantEntities",
     "MixinFlashbackMeta",
