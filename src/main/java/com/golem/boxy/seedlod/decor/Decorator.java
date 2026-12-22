@@ -223,7 +223,7 @@ public final class Decorator {
    private static void report(String what, Throwable failure) {
       FAILED.putIfAbsent(what, failure.toString());
       if (REPORTED.add(what)) {
-         SeedLods.LOGGER.debug("Seed LODs leave out {}: it needs more than a seed can provide ({})", what, failure.toString());
+         SeedLods.LOGGER.debug("Seed LODs leave out {}: it needs more than a seed can provide", what, failure);
       }
    }
 }

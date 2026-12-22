@@ -41,7 +41,7 @@
     "MixinVoxyDtUpdater",
     "MixinVoxyDtBake",
     "MixinVoxyDtStateEntry",
-    "MixinDtSeedFeature",
+    "MixinDtSeedContext",
     "MixinLevelRendererDistantEntities",
     "MixinFlashbackMeta",
     "MixinFlashbackRecorder",
