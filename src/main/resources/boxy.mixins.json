@@ -36,6 +36,8 @@
     "MixinVoxyModdedFluidBlocks",
     "MixinVoxyDtConvert",
     "MixinVoxyDtEngine",
+    "MixinVoxySectionCache",
+    "MixinVoxySectionLoad",
     "MixinVoxyDtUpdater",
     "MixinVoxyDtBake",
     "MixinVoxyDtStateEntry",

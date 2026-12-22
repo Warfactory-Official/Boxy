@@ -1,5 +1,6 @@
 package com.golem.boxy.seedlod;
 
+import com.golem.boxy.Hardware;
 import com.golem.boxy.seedlod.fill.RealColumns;
 import com.golem.boxy.seedlod.fill.SeedFiller;
 import com.golem.boxy.seedlod.share.SharingClient;
@@ -25,12 +26,14 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
 /** Client lifecycle: seed requests on login, starting and stopping the fill, and Boxy's real-terrain hand-off. */
 public final class SeedLodsClient {
    private static final int START_CHECK_TICKS = 20;
+   private static final long LATE_FRAME_NANOS = Hardware.HERE.pick("boxy.lateFrameMs", Hardware.Tier.MID, 25, 25, 25) * 1_000_000L;
    private static int ticks;
    private static volatile boolean preparing;
    /** A dimension whose fill failed to start; not retried until the next login, so a broken setup is logged once. */
@@ -69,6 +72,13 @@ public final class SeedLodsClient {
       });
       NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> SeedFiller.stop());
       NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
+      NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> SeedFiller.PACE.frame(System.nanoTime(), frameBudget()));
+   }
+
+   /** Never below the player's own fps limit: a 30 fps cap is not lag. */
+   private static long frameBudget() {
+      int limit = Minecraft.getInstance().options.framerateLimit().get();
+      return Math.max(LATE_FRAME_NANOS, 1_200_000_000L / limit);
    }
 
    /**

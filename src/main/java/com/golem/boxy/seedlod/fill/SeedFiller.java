@@ -1,5 +1,6 @@
 package com.golem.boxy.seedlod.fill;
 
+import com.golem.boxy.Hardware;
 import com.golem.boxy.seedlod.SeedLods;
 import com.golem.boxy.seedlod.world.SeedWorld;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
@@ -42,6 +43,8 @@ public final class SeedFiller {
    private final LongOpenHashSet inFlight = new LongOpenHashSet();
    private final FillMemory memory;
    private static final long SAVE_INTERVAL_NANOS = 60_000_000_000L;
+   /** Fed by the render thread, {@code SeedLodsClient}. */
+   public static final Hardware.Pace PACE = new Hardware.Pace();
    private final Thread coordinator;
    private final AtomicLong tilesBuilt = new AtomicLong();
    private final AtomicLong buildNanos = new AtomicLong();
@@ -213,7 +216,8 @@ public final class SeedFiller {
       List<Wanted> wanted = new ArrayList<>();
       Long2ByteOpenHashMap demanded = VoxyDemand.drain();
       synchronized (inFlight) {
-         int room = threads * 2 - inFlight.size();
+         int active = PACE.limit(threads);
+         int room = (active == threads ? threads * 2 : active) - inFlight.size();
          if (room <= 0) {
             return;
          }

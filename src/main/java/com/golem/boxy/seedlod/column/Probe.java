@@ -13,7 +13,7 @@ public final class Probe implements DensityFunction.FunctionContext {
    private static final int CORNER_LIMIT = 1 << 15;
    private final DensityPlan plan;
    private final Long2DoubleOpenHashMap[] corners;
-   private final int[] stack = new int[24];
+   private int[] stack = new int[96];
    private int depth;
    private int x;
    private int y;
@@ -81,6 +81,9 @@ public final class Probe implements DensityFunction.FunctionContext {
    }
 
    void push(int nx, int ny, int nz) {
+      if (depth == stack.length) {
+         stack = java.util.Arrays.copyOf(stack, depth * 2);
+      }
       stack[depth++] = x;
       stack[depth++] = y;
       stack[depth++] = z;

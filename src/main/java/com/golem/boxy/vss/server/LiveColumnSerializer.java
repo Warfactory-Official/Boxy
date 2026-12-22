@@ -1,5 +1,6 @@
 package com.golem.boxy.vss.server;
 
+import com.golem.boxy.Hardware;
 import com.golem.boxy.vss.common.PositionUtil;
 import com.golem.boxy.vss.common.VSSConstants;
 import com.golem.boxy.vss.common.VSSLogger;
@@ -35,7 +36,7 @@ public final class LiveColumnSerializer {
     public LiveColumnSerializer(ChunkDiskReader resultSink, SerializedColumnCache bytesCache) {
         this.resultSink = resultSink;
         this.bytesCache = bytesCache;
-        int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 4));
+        int threads = Hardware.HERE.workers("boxy.columnWorkers", 0.25, 4);
         this.executor = new ThreadPoolExecutor(threads, threads, 0L, TimeUnit.MILLISECONDS,
                 new ArrayBlockingQueue<>(threads * QUEUE_CAPACITY_PER_THREAD), r -> {
             Thread thread = new Thread(r, "VSS Column Serializer #" + THREAD_COUNTER.incrementAndGet());

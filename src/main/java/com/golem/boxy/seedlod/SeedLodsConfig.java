@@ -1,5 +1,6 @@
 package com.golem.boxy.seedlod;
 
+import com.golem.boxy.Hardware;
 import com.golem.boxy.vss.config.JsonConfig;
 
 /** Client settings for seed LODs, {@code config/boxy-seedlod-client.json}. */
@@ -26,7 +27,7 @@ public final class SeedLodsConfig extends JsonConfig {
    }
 
    public static int defaultThreads() {
-      return Math.max(1, Runtime.getRuntime().availableProcessors() / 3);
+      return Hardware.HERE.workers("boxy.seedWorkers", 1 / 3.0, Integer.MAX_VALUE);
    }
 
    public static int maxThreads() {
