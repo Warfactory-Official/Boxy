@@ -4,6 +4,7 @@ license="GPL-3.0-only"
 
 [[mods]]
 modId="boxy"
+logoFile = "boxy_logo.png"
 version="${mod_version}"
 displayName="Boxy"
 authors="golem"
